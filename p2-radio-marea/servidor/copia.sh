@@ -13,20 +13,9 @@ set -e
 #   4. Que no se acumulen: borra las copias radio-*.sql de más de 7 días.
 #   5. Que diga qué fichero ha creado.
 
-set -a
+
 . /srv/servidor/radio.env
-set +a
-
 FECHA=$(date +%Y%m%d-%H%M%S)
-FICHERO="/copias/radio-$FECHA.sql"
-
-MYSQL_PWD="$COPIAS_PASS" mysqldump \
-    -h "$DB_HOST" \
-    -u "$COPIAS_USER" \
-    --single-transaction \
-    --no-tablespaces \
-    "$DB_NAME" > "$FICHERO"
-
+mysqldump -h "$DB_HOST" -u "$COPIAS_USER" -p"$COPIAS_PASS" --single-transaction --no-tablespaces "$DB_NAME" > "/copias/radio-$FECHA.sql"
 find /copias -name 'radio-*.sql' -mtime +7 -delete
-
-echo "Copia creada: $FICHERO"
+echo "Copia hecha: /copias/radio-$FECHA.sql"
