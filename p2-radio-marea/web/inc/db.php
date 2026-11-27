@@ -22,7 +22,16 @@ function leer_env(string $fichero): array
 //         - en el DSN, también charset=utf8mb4;
 //         - que lance una excepción si algo falla y que cada fila sea un array con los nombres de las columnas.
 //         En este fichero no puede quedar escrita ninguna contraseña.
-function conectar(): PDO
-{
-    throw new RuntimeException('Sin hacer: conectar() (C2)');
+function conectar() {
+    $env = leer_env('/etc/radio/radio.env');
+    $host = $env['DB_HOST'] ?? 'db';
+    $db   = $env['DB_NAME'] ?? 'radio';
+    $pdo = new PDO(
+        "mysql:host={$host};dbname={$db};charset=utf8mb4",
+        $env['DB_USER'],
+        $env['DB_PASS']
+    );
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    return $pdo;
 }
